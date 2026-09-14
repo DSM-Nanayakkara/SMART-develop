@@ -25,7 +25,7 @@
 
 // The machine running project/server. Use the LAN IP printed by `npm start`.
 // No trailing slash.
-#define SERVER_BASE_URL  "http://192.168.1.50:3000"
+#define SERVER_BASE_URL  "https://smart-develop-production.up.railway.app"
 
 // Must match DEVICE_API_KEY in project/server/src/config.js
 #define DEVICE_API_KEY   "dev-device-key-8f42c1a9"

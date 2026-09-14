@@ -13,7 +13,7 @@
 // It must be the LAN IP, not localhost: the phone is a different device.
 // `npm start` in the server prints the addresses to choose from. The phone and
 // the server have to be on the same WiFi.
-export const API_BASE_URL = 'http://192.168.1.50:3000';
+export const API_BASE_URL = 'https://smart-develop-production.up.railway.app';
 
 // Must match APP_API_KEY in project/server/src/config.js
 export const API_KEY = 'dev-mobile-key-3b77e0d5';
