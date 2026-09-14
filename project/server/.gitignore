@@ -1,0 +1,4 @@
+node_modules/
+database/db.json
+database/images/*
+!database/images/.gitkeep

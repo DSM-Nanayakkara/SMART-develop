@@ -1,0 +1,20 @@
+{
+  "name": "door-lock-server",
+  "version": "1.0.0",
+  "description": "Fastify backend for the Password-Based Door Lock System with RFID Integration",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "smoke": "node scripts/smoke-test.js",
+    "simulate": "node scripts/simulate-device.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "fastify": "^5.2.0"
+  },
+  "license": "MIT"
+}
