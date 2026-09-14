@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
-import * as Notifications from 'expo-notifications';
+// Not 'expo-notifications' directly: importing its entry point crashes Expo Go
+// on Android. See the header of ./expoNotifications.js.
+import * as Notifications from './expoNotifications';
 
 /*
  * Local notifications.
