@@ -77,14 +77,25 @@ export const acknowledgeEvent = (id) =>
   request(`/api/events/${id}/acknowledge`, { method: 'POST' });
 
 /*
- * Source object for <Image>. The key goes in a header rather than the query
- * string so it stays out of the server's access log; the server accepts both
- * on this one route.
+ * Source object for <Image>.
+ *
+ * The key travels in the query string rather than an x-api-key header because
+ * React Native silently drops the headers of a plain object source on Android.
+ * Image.android.js copies `source.headers` onto the native `headers` prop only
+ * when the source is an *array*; for a single object it reads just `uri`,
+ * `width` and `height`, and the native side takes headers from that prop and
+ * nowhere else. The request therefore arrives unauthenticated, the server
+ * answers 401, and the detail screen reports that the photo could not be
+ * downloaded.
+ *
+ * GET /api/events/:id/image is the one route that accepts `?key=`, added for
+ * exactly this situation. The cost is that the key shows up in the server's
+ * access log, which that route's own comment and docs/SECURITY.md already call
+ * out.
  */
 export const imageSource = (eventId) => ({
-  uri: `${API_BASE_URL}/api/events/${eventId}/image`,
-  headers: { 'x-api-key': API_KEY },
-  // Bust the cache per event id only - the image for a given event never
-  // changes once uploaded.
+  uri: `${API_BASE_URL}/api/events/${eventId}/image?key=${encodeURIComponent(API_KEY)}`,
+  // The capture for a given event never changes once uploaded, so the event id
+  // in the URL is cache key enough.
   cache: 'force-cache',
 });
