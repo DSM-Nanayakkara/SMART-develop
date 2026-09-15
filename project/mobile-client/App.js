@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, SafeAreaView, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+// react-native's own SafeAreaView is deprecated, and never did anything on
+// Android anyway; this one insets for the notch and the gesture bar on both.
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import HomeScreen from './src/screens/HomeScreen';
 import EventDetailScreen from './src/screens/EventDetailScreen';
@@ -34,14 +37,21 @@ export default function App() {
   const [openEventId, setOpenEventId] = useState(null);
 
   useEffect(() => {
-    initNotifications().then((granted) => {
-      if (!granted) {
-        Alert.alert(
-          'Notifications are off',
-          'Without notification permission this app can only show alerts while you have it open. Enable notifications for it in your phone settings.',
-        );
-      }
-    });
+    initNotifications()
+      .then((granted) => {
+        if (!granted) {
+          Alert.alert(
+            'Notifications are off',
+            'Without notification permission this app can only show alerts while you have it open. Enable notifications for it in your phone settings.',
+          );
+        }
+      })
+      // Setting notifications up is best effort: the door state and the event
+      // list are still worth showing if it fails, so log and carry on rather
+      // than leaving an unhandled rejection behind.
+      .catch((err) => {
+        console.warn('[notifications] Setup failed; alerts are disabled.', err);
+      });
   }, []);
 
   // Tapping the notification opens that event, whether the app was already
@@ -60,29 +70,31 @@ export default function App() {
   }, [resetAlert]);
 
   return (
-    <SafeAreaView style={styles.root}>
-      <StatusBar style="light" />
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.root}>
+        <StatusBar style="light" />
 
-      <HomeScreen
-        status={status}
-        events={events}
-        error={error}
-        loading={loading}
-        resetting={resetting}
-        awaitingController={awaitingController}
-        onRefresh={refresh}
-        onReset={handleReset}
-        onOpenEvent={setOpenEventId}
-      />
+        <HomeScreen
+          status={status}
+          events={events}
+          error={error}
+          loading={loading}
+          resetting={resetting}
+          awaitingController={awaitingController}
+          onRefresh={refresh}
+          onReset={handleReset}
+          onOpenEvent={setOpenEventId}
+        />
 
-      <EventDetailScreen
-        eventId={openEventId}
-        visible={openEventId !== null}
-        onClose={() => setOpenEventId(null)}
-        onReset={handleReset}
-        resetting={resetting}
-      />
-    </SafeAreaView>
+        <EventDetailScreen
+          eventId={openEventId}
+          visible={openEventId !== null}
+          onClose={() => setOpenEventId(null)}
+          onReset={handleReset}
+          resetting={resetting}
+        />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
